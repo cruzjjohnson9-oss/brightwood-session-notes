@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session Notes → Everything — Brightwood AI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background:#f5f4f0;
+  color:#1a1a1a;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  padding-bottom:120px;
+  line-height:1.6;
+}
+
+/* Header */
+.hdr{
+  padding:16px 24px;
+  background:#fff;
+  border-bottom:1px solid #ebebeb;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.dot{width:7px;height:7px;background:#FFE135;border-radius:50%;box-shadow:0 0 0 2px #f5d800}
+.brand{font-size:11px;font-weight:700;color:#1a1a1a;letter-spacing:.12em;text-transform:uppercase}
+
+.wrap{max-width:580px;margin:0 auto;padding:0 24px}
+
+/* Hero */
+.hero{padding:56px 0 40px;text-align:center}
+.tag{
+  font-size:11px;font-weight:700;color:#888;letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:18px;display:block;
+}
+h1{
+  font-size:clamp(26px,6vw,40px);
+  font-weight:900;
+  line-height:1.1;
+  letter-spacing:-.04em;
+  margin-bottom:16px;
+  color:#111;
+}
+h1 em{font-style:normal;color:#6366f1}
+.hero-sub{
+  color:#888;font-size:15px;line-height:1.75;max-width:420px;margin:0 auto 28px;
+}
+.demo-cta-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:#6366f1;color:#fff;
+  font-size:13px;font-weight:700;
+  padding:11px 20px;border-radius:8px;
+  border:none;cursor:pointer;
+  transition:all .15s;letter-spacing:-.01em;
+}
+.demo-cta-btn:hover{background:#4f46e5;transform:translateY(-1px)}
+.demo-label{font-size:12px;color:#bbb;margin-top:10px}
+
+.divider{height:1px;background:#e8e8e8;margin:8px 0}
+
+/* Form */
+.form-card{
+  background:#fff;
+  border-radius:16px;
+  border:1px solid #ebebeb;
+  padding:28px;
+  margin:32px 0 0;
+}
+.form-title{font-size:13px;font-weight:700;color:#111;margin-bottom:20px;letter-spacing:-.01em}
+
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.field{margin-bottom:14px}
+.field:last-of-type{margin-bottom:0}
+label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:6px;letter-spacing:.01em}
+input,textarea{
+  width:100%;
+  background:#fafafa;
+  border:1.5px solid #e8e8e8;
+  border-radius:8px;
+  padding:10px 13px;
+  font-size:13px;
+  color:#1a1a1a;
+  font-family:inherit;
+  outline:none;
+  transition:border-color .15s;
+}
+input:focus,textarea:focus{border-color:#6366f1;background:#fff}
+input::placeholder,textarea::placeholder{color:#bbb}
+textarea{resize:vertical}
+.notes-field textarea{min-height:150px}
+
+.generate-btn{
+  width:100%;
+  background:#111;
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  padding:15px;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+  margin-top:8px;
+  transition:all .15s;
+  letter-spacing:-.02em;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.generate-btn:hover{background:#000;transform:translateY(-1px)}
+.generate-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.generate-btn.loading .spinner{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Error */
+.error-box{
+  background:#fff5f5;border:1.5px solid #fecaca;border-radius:8px;
+  padding:12px 16px;font-size:13px;color:#dc2626;margin-top:12px;display:none;
+}
+.error-box.show{display:block}
+
+/* Output */
+.output-section{padding:32px 0 0;display:none}
+.output-section.show{display:block}
+
+.out-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.out-heading{font-size:13px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.08em}
+.save-pdf-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#fff;border:1.5px solid #e8e8e8;border-radius:7px;
+  padding:7px 14px;font-size:12px;font-weight:600;color:#555;cursor:pointer;
+  transition:all .15s;
+}
+.save-pdf-btn:hover{border-color:#6366f1;color:#6366f1}
+
+/* Cards */
+.output-card{
+  background:#fff;
+  border-radius:14px;
+  border:1px solid #ebebeb;
+  margin-bottom:12px;
+  overflow:hidden;
+}
+
+.card-hdr{
+  padding:14px 18px;
+  border-bottom:1px solid #f0f0f0;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-label-row{display:flex;align-items:center;gap:8px}
+.card-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-purple{background:#6366f1}
+.dot-emerald{background:#10b981}
+.dot-amber{background:#f59e0b}
+.dot-blue{background:#3b82f6}
+.dot-rose{background:#f43f5e}
+
+.card-title{font-size:13px;font-weight:700;color:#1a1a1a}
+.card-badge{
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  padding:3px 8px;border-radius:20px;
+}
+.badge-purple{background:#ede9fe;color:#6366f1}
+.badge-emerald{background:#d1fae5;color:#059669}
+.badge-amber{background:#fef3c7;color:#d97706}
+.badge-blue{background:#dbeafe;color:#2563eb}
+.badge-rose{background:#ffe4e6;color:#e11d48}
+
+.copy-btn{
+  background:transparent;border:1.5px solid #e8e8e8;border-radius:6px;
+  padding:5px 12px;font-size:11px;font-weight:600;color:#888;cursor:pointer;
+  transition:all .15s;white-space:nowrap;
+}
+.copy-btn:hover{border-color:#6366f1;color:#6366f1}
+.copy-btn.ok{border-color:#10b981;color:#10b981}
+
+.card-body{padding:18px}
+.card-text{font-size:13px;color:#555;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+
+/* Action items */
+.action-list{list-style:none}
+.action-list li{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:9px 0;border-bottom:1px solid #f5f5f5;
+  font-size:13px;color:#555;line-height:1.5;
+}
+.action-list li:last-child{border-bottom:none}
+.action-num{
+  width:20px;height:20px;background:#6366f1;border-radius:5px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:900;color:#fff;flex-shrink:0;margin-top:1px;
+}
+
+/* CTA */
+.cta{text-align:center;padding:40px 0 0}
+.cta-inner{
+  background:#111;
+  border-radius:16px;
+  padding:40px 32px;
+}
+.cta h2{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:10px;color:#fff}
+.cta p{color:#777;font-size:14px;line-height:1.75;max-width:360px;margin:0 auto 24px}
+.cta-btn{
+  display:inline-block;background:#FFE135;color:#000;
+  font-size:14px;font-weight:800;padding:14px 28px;border-radius:10px;text-decoration:none;
+  transition:all .15s;
+}
+.cta-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,225,53,.3)}
+
+/* Print */
+@media print{
+  .hdr,.hero,.form-card,.divider,.generate-btn,.save-pdf-btn,.copy-btn,.cta,
+  .out-header .save-pdf-btn{display:none!important}
+  body{background:#fff;color:#000;padding:0}
+  .wrap{max-width:100%;padding:0 32px}
+  .output-section{display:block!important;padding:20px 0}
+  .output-card{border:1px solid #ddd;border-radius:8px;break-inside:avoid;margin-bottom:16px}
+  .card-hdr{border-color:#eee}
+  .card-title,.card-text,.action-list li{color:#000!important}
+  .action-num{background:#6366f1;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .card-badge{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="dot"></div>
+  <div class="brand">Brightwood AI</div>
+</div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <span class="tag">Free Tool · comment NOTES</span>
+    <h1>Session Notes<br>→ <em>Everything</em></h1>
+    <p class="hero-sub">Paste your raw notes after a coaching call. Get a recap email, Day 2 check-in, pre-session brief, action items, and private coach notes — ready in seconds.</p>
+    <button class="demo-cta-btn" onclick="loadDemo()">▶ See a Live Example</button>
+    <div class="demo-label">No sign up. Completely free to you — my treat.</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="form-card">
+    <div class="form-title">Paste your session notes →</div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Your name</label>
+        <input type="text" id="f-coach" placeholder="e.g. Sarah">
+      </div>
+      <div class="field">
+        <label>Your niche</label>
+        <input type="text" id="f-niche" placeholder="e.g. Business coaching">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Client name</label>
+        <input type="text" id="f-client" placeholder="e.g. Jamie">
+      </div>
+      <div class="field">
+        <label>Client's main goal</label>
+        <input type="text" id="f-goal" placeholder="e.g. Hit $10k/mo by Q3">
+      </div>
+    </div>
+    <div class="field notes-field">
+      <label>Session notes or transcript</label>
+      <textarea id="f-notes" placeholder="Paste your raw notes, bullet points, or transcript here. Messy is fine."></textarea>
+    </div>
+    <div class="field">
+      <label>Anything specific from this call? <span style="color:#bbb;font-weight:400">(optional)</span></label>
+      <input type="text" id="f-extra" placeholder="e.g. She seemed frustrated, next call is in 2 weeks">
+    </div>
+
+    <div class="error-box" id="error-box"></div>
+
+    <button class="generate-btn" id="gen-btn" onclick="generate()">
+      <div class="spinner" id="spinner"></div>
+      <span>Generate Everything →</span>
+    </button>
+  </div>
+
+  <!-- Output -->
+  <div class="output-section" id="output">
+    <div class="out-header">
+      <div class="out-heading">Your post-session report</div>
+      <button class="save-pdf-btn" onclick="window.print()">↓ Save as PDF</button>
+    </div>
+
+    <div class="output-card">
+      <div class="card-hdr">
+        <div class="card-label-row">
+          <div class="card-dot dot-purple"></div>
+          <span class="card-title">Session Recap Email</span>
+          <span class="card-badge badge-purple">Send today</span>
+        </div>
+        <button class="copy-btn" onclick="copySection('recap-text', this)">Copy</button>
+      </div>
+      <div class="card-body"><div class="card-text" id="recap-text"></div></div>
+    </div>
+
+    <div class="output-card">
+      <div class="card-hdr">
+        <div class="card-label-row">
+          <div class="card-dot dot-emerald"></div>
+          <span class="card-title">Day 2 Check-In</span>
+          <span class="card-badge badge-emerald">Send in 2 days</span>
+        </div>
+        <button class="copy-btn" onclick="copySection('checkin-text', this)">Copy</button>
+      </div>
+      <div class="card-body"><div class="card-text" id="checkin-text"></div></div>
+    </div>
+
+    <div class="output-card">
+      <div class="card-hdr">
+        <div class="card-label-row">
+          <div class="card-dot dot-amber"></div>
+          <span class="card-title">Pre-Session Brief</span>
+          <span class="card-badge badge-amber">Read before next call</span>
+        </div>
+        <button class="copy-btn" onclick="copySection('brief-text', this)">Copy</button>
+      </div>
+      <div class="card-body"><div class="card-text" id="brief-text"></div></div>
+    </div>
+
+    <div class="output-card">
+      <div class="card-hdr">
+        <div class="card-label-row">
+          <div class="card-dot dot-blue"></div>
+          <span class="card-title">Action Items</span>
+          <span class="card-badge badge-blue">Client's to-dos</span>
+        </div>
+        <button class="copy-btn" onclick="copyActions(this)">Copy</button>
+      </div>
+      <div class="card-body"><ul class="action-list" id="action-list"></ul></div>
+    </div>
+
+    <div class="output-card">
+      <div class="card-hdr">
+        <div class="card-label-row">
+          <div class="card-dot dot-rose"></div>
+          <span class="card-title">Internal Coach Notes</span>
+          <span class="card-badge badge-rose">Private — not shared</span>
+        </div>
+        <button class="copy-btn" onclick="copySection('notes-text', this)">Copy</button>
+      </div>
+      <div class="card-body"><div class="card-text" id="notes-text"></div></div>
+    </div>
+
+    <div class="divider" style="margin-top:8px"></div>
+  </div>
+
+  <div class="cta">
+    <div class="cta-inner">
+      <h2>Want This Running Automatically?</h2>
+      <p>Every one of these outputs — generated and sent without you touching anything. Recap fires within the hour. Check-in sends on Day 2. Brief hits your inbox 30 min before the call.</p>
+      <a class="cta-btn" href="https://cal.com/cruzjohnson" target="_blank">See If You Qualify →</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DEMO = {
+  recap_email: `Subject: Your Session Recap — Session 4 with Jamie
+
+Hi Jamie,
+
+Really great work today. I can tell you've been putting in the effort between sessions — the clarity you had around your pricing conversation was a big shift from where we were two weeks ago.
+
+Here's what we covered:
+
+We spent the first half working through the pricing objection you had with your biggest lead. You identified that you were undercharging by trying to "earn" the sale before the call even started. We reframed your positioning — you're not pitching, you're qualifying. That's a mindset shift that will change how every sales call feels.
+
+In the second half, we mapped out your outreach plan for the next 10 days. You committed to 5 new conversations per week, using the new opening message we drafted together. No pitch, just a genuine question.
+
+Your one action item before we talk again: send 3 messages using the new framework and report back on how the conversations opened.
+
+You're closer than you think. See you in two weeks.
+
+— Sarah`,
+
+  day2_checkin: `Hey Jamie! Just checking in 👋
+
+Thinking about what you said in our session — that shift around "I'm qualifying, not pitching" is a big one. How are you feeling about it now that you've had a day to sit with it?
+
+Have you had a chance to send any of those messages yet? Even one counts. Let me know how it goes — I want to hear what happens when you try the new opener.`,
+
+  presession_brief: `--- PRE-SESSION BRIEF ---
+
+WHERE WE LEFT OFF
+Jamie was struggling with pricing confidence — consistently undercharging and over-explaining before calls. We reframed the sales conversation as qualification, not persuasion. She committed to sending 5 outreach messages/week using a new opener.
+
+OPEN ACTION ITEMS
+• Send 3 messages using the new opener framework
+• Report back on how conversations opened
+• Review her current pricing page before next call
+
+WHAT TO WATCH FOR
+She tends to retreat to old patterns when she hits friction. If she says "I tried it but..." — push her on the specifics. Don't let a vague report slide.
+
+RECOMMENDED OPENING QUESTION
+"Walk me through one of the conversations you had since we last talked — what happened from the moment you hit send?"`,
+
+  action_items: [
+    "Send 3 outreach messages using the new opener framework before next session",
+    "Track responses — note what the opener was and how the conversation opened",
+    "Review current pricing page and flag anything that feels like over-explaining",
+  ],
+
+  internal_notes: `• Jamie is further along mentally than she gives herself credit for — the self-doubt is the main blocker, not skill
+• She lights up when she talks about her clients succeeding — tie future goals to that feeling, not revenue numbers
+• Watch for "perfectionism stalling" — she may over-refine the opener instead of sending it
+• Pricing confidence is still fragile; one bad call could reinforce the old pattern — check in on this early next session
+• Consider introducing the concept of a "no-pressure close" in session 5 if outreach is going well`,
+};
+
+function loadDemo() {
+  document.getElementById('f-coach').value = 'Sarah';
+  document.getElementById('f-niche').value = 'Business coaching';
+  document.getElementById('f-client').value = 'Jamie';
+  document.getElementById('f-goal').value = 'Hit $10k/mo by Q3';
+  document.getElementById('f-notes').value = `Session 4 with Jamie — 60 min\n\nMain topics:\n- She had a sales call last week that didn't close. Felt like she was pitching the whole time.\n- We identified she's undercharging and over-explaining before calls even start\n- Reframed: she's qualifying, not pitching. Her energy shifted noticeably.\n- Drafted a new outreach opener together — no pitch, just a genuine question\n- Committed to 5 new conversations per week for next 10 days\n- Next call in 2 weeks`;
+  renderOutput(DEMO);
+  document.getElementById('output').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function generate() {
+  const notes = document.getElementById('f-notes').value.trim();
+  if (!notes) {
+    showError('Paste your session notes above to get started.');
+    return;
+  }
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  document.getElementById('error-box').classList.remove('show');
+
+  const payload = {
+    coachName: document.getElementById('f-coach').value.trim(),
+    niche: document.getElementById('f-niche').value.trim(),
+    clientName: document.getElementById('f-client').value.trim(),
+    clientGoal: document.getElementById('f-goal').value.trim(),
+    sessionNotes: notes,
+    extraContext: document.getElementById('f-extra').value.trim(),
+  };
+
+  try {
+    const res = await fetch('/.netlify/functions/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+    if (!res.ok || data.error) { showError(data.error || 'Something went wrong. Try again.'); return; }
+    renderOutput(data);
+  } catch {
+    showError('Network error. Check your connection and try again.');
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+  }
+}
+
+function renderOutput(data) {
+  document.getElementById('recap-text').textContent = data.recap_email || '';
+  document.getElementById('checkin-text').textContent = data.day2_checkin || '';
+  document.getElementById('brief-text').textContent = data.presession_brief || '';
+
+  const list = document.getElementById('action-list');
+  list.innerHTML = '';
+  (Array.isArray(data.action_items) ? data.action_items : []).forEach((item, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<div class="action-num">${i + 1}</div><span>${item}</span>`;
+    list.appendChild(li);
+  });
+
+  document.getElementById('notes-text').textContent = data.internal_notes || '';
+
+  const out = document.getElementById('output');
+  out.classList.add('show');
+  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showError(msg) {
+  const box = document.getElementById('error-box');
+  box.textContent = msg;
+  box.classList.add('show');
+}
+
+function copySection(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
+    btn.classList.add('ok'); btn.textContent = '✓ Copied';
+    setTimeout(() => { btn.classList.remove('ok'); btn.textContent = 'Copy'; }, 1800);
+  });
+}
+
+function copyActions(btn) {
+  const items = [...document.querySelectorAll('#action-list li span')].map((el, i) => `${i + 1}. ${el.textContent}`);
+  navigator.clipboard.writeText(items.join('\n')).then(() => {
+    btn.classList.add('ok'); btn.textContent = '✓ Copied';
+    setTimeout(() => { btn.classList.remove('ok'); btn.textContent = 'Copy'; }, 1800);
+  });
+}
+</script>
+</body>
+</html>
